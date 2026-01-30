@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sri Vishnu Restaurant - Advanced POS</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Admin Lock Modal -->
+    <div id="admin-lock-modal" class="admin-lock-modal hidden">
+        <div class="admin-lock-content">
+            <div class="lock-icon">🔒</div>
+            <h2>Admin Access</h2>
+            <p>This section is protected. Please enter admin password.</p>
+            <form class="admin-lock-form" id="admin-lock-form">
+                <input type="password" id="admin-password" placeholder="Enter Password" required>
+                <button type="submit" class="primary-btn">Unlock</button>
+                <button type="button" class="secondary-btn" id="cancel-admin">Cancel</button>
+                <p id="admin-lock-error" class="admin-lock-error"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content auth-form">
+            <div class="logo-container">
+                <img src="image/logo.png" alt="Sri Vishnu Logo" class="logo">
+            </div>
+            <h2>Sri Vishnu Restaurant</h2>
+            <p class="subtitle">Authentic Dining Experience</p>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="signup">Sign Up</button>
+            </div>
+            
+            <form id="login-form" class="tab-content active">
+                <input type="text" placeholder="Email Address or Phone Number" required id="login-identifier">
+                <input type="password" placeholder="Password" required id="login-password">
+                <button type="submit" class="primary-btn">Login</button>
+                <p id="login-error" class="error"></p>
+            </form>
+            
+            <form id="signup-form" class="tab-content">
+                <input type="text" placeholder="Full Name" required id="signup-name">
+                <input type="email" placeholder="Email Address" required id="signup-email">
+                <input type="tel" placeholder="Phone Number" required id="signup-phone">
+                <input type="password" placeholder="Password (minimum 6 characters)" required id="signup-password">
+                <button type="submit" class="primary-btn">Create Account</button>
+                <p id="signup-error" class="error"></p>
+            </form>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <img src="image/logo.png" alt="Sri Vishnu Restaurant Logo" class="header-logo">
+            <h1>Sri Vishnu Restaurant</h1>
+            <p class="tagline">Fine Dining & Catering</p>
+        </div>
+        <div class="menu-icon" id="menu-icon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="header-right" id="header-right">
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <span class="search-icon"></span>
+                    <input type="text" id="search-input" placeholder="Search dishes, cuisines...">
+                </div>
+                <select id="category-filter">
+                    <option value="">All Dishes</option>
+                    <option value="appetizer">Appetizers</option>
+                    <option value="main">Main Course</option>
+                    <option value="dessert">Desserts</option>
+                    <option value="beverage">Beverages</option>
+                </select>
+            </div>
+            <button id="cart-btn" class="btn-icon">Cart <span id="cart-count" class="badge-count">0</span></button>
+            <button id="orders-btn" class="btn-icon">Orders</button>
+            <div class="user-menu">
+                <button id="user-btn" class="btn-icon">Account <span id="username"></span></button>
+                <div id="user-dropdown" class="dropdown hidden">
+                    <button id="profile-btn">My Profile</button>
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </div>
+            <button id="admin-btn" class="btn-icon hidden">Admin Panel</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Menu Section -->
+        <section id="menu-section" class="main-content">
+            <div class="section-header">
+                <h2>Our Menu</h2>
+                <p>Discover our curated selection of authentic cuisine</p>
+            </div>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All Items</button>
+                <button class="filter-btn" data-filter="popular">Popular</button>
+                <button class="filter-btn" data-filter="new">New</button>
+                <button class="filter-btn" data-filter="deals">Special Offers</button>
+            </div>
+            <div id="menu" class="menu-grid"></div>
+        </section>
+
+        <!-- Cart Section -->
+        <section id="cart-section" class="main-content hidden">
+            <div class="section-header">
+                <h2>Shopping Cart</h2>
+            </div>
+            <div class="cart-container">
+                <div class="cart-items-section">
+                    <h3>Your Items</h3>
+                    <ul id="cart-items"></ul>
+                    <p id="empty-cart" class="empty-message">Your cart is empty</p>
+                </div>
+                <div class="cart-summary">
+                    <div class="restaurant-info">
+                        <img src="image/logo.png" alt="Sri Vishnu Restaurant Logo" class="restaurant-logo">
+                        <h3>Sri Vishnu Restaurant</h3>
+                        <p>29 YMCA Street, Chennai, Tamil Nadu 600043</p>
+                        <p>Phone: +91 9994664558</p>
+                        <div id="restaurant-rating" class="rating"></div>
+                    </div>
+                    <div class="price-breakdown">
+                        <div class="price-row"><span>Subtotal:</span><span>₹<span id="subtotal">0</span></span></div>
+                        <div class="price-row"><span>Tax (5%):</span><span>₹<span id="tax">0</span></span></div>
+                        <div class="price-row"><span>Delivery Fee:</span><span>₹<span id="delivery">2.50</span></span></div>
+                        <div class="price-row total"><span>Total Amount:</span><span>₹<span id="total">0</span></span></div>
+                    </div>
+                    <div class="button-group">
+                        <button id="continue-shopping" class="secondary-btn">Continue Shopping</button>
+                        <button id="pay-now" class="primary-btn">Proceed to Checkout</button>
+                        <button id="clear-cart" class="danger-btn">Clear Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders-section" class="main-content hidden">
+            <div class="section-header">
+                <h2>Order History</h2>
+                <p>Track and manage your orders</p>
+            </div>
+            <div id="orders-list" class="orders-grid"></div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile-section" class="main-content hidden">
+            <div class="section-header">
+                <h2>My Profile</h2>
+                <p>Manage your account information</p>
+            </div>
+            <div class="profile-container">
+                <form id="profile-form" class="profile-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="profile-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="profile-email" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="profile-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <textarea id="profile-address" required></textarea>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Changes</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <section id="admin-section" class="main-content hidden">
+            <div class="section-header">
+                <h2>Admin Dashboard</h2>
+                <p>Manage restaurant operations and analytics</p>
+            </div>
+            <div class="admin-container">
+                
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn active" data-tab="analytics">Analytics</button>
+                    <button class="admin-tab-btn" data-tab="menu">Menu Management</button>
+                    <button class="admin-tab-btn" data-tab="orders">Orders</button>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div id="analytics-tab" class="admin-tab-content active">
+                    <div class="analytics-grid">
+                        <div class="stat-card">
+                            <h3>Total Orders</h3>
+                            <p id="total-orders" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Revenue</h3>
+                            <p id="total-revenue" class="stat-value">$0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Customers</h3>
+                            <p id="total-users" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Average Order Value</h3>
+                            <p id="avg-order-value" class="stat-value">$0</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Monthly Revenue Trend</h3>
+                        <canvas id="revenue-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Menu Management Tab -->
+                <div id="menu-tab" class="admin-tab-content">
+                    <h3>Add New Item</h3>
+                    <form id="menu-form" class="menu-form">
+                        <div class="form-grid">
+                            <input type="text" id="item-name" placeholder="Item Name" required>
+                            <select id="item-category" required>
+                                <option value="">Select Category</option>
+                                <option value="appetizer">Appetizer</option>
+                                <option value="main">Main Course</option>
+                                <option value="dessert">Dessert</option>
+                                <option value="beverage">Beverage</option>
+                            </select>
+                            <input type="number" id="item-price" placeholder="Price" step="0.01" required>
+                            <input type="text" id="item-image" placeholder="Image URL" required>
+                            <textarea id="item-description" placeholder="Item Description"></textarea>
+                            <label>
+                                <input type="checkbox" id="item-popular"> Mark as Popular
+                            </label>
+                            <label>
+                                <input type="checkbox" id="item-new"> Mark as New Item
+                            </label>
+                        </div>
+                        <button type="submit" class="primary-btn">Add Item to Menu</button>
+                    </form>
+                    <h3 style="margin-top: 2rem;">Current Menu Items</h3>
+                    <table id="menu-list" class="menu-table">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menu-items"></tbody>
+                    </table>
+                </div>
+
+                <!-- Orders Tab -->
+                <div id="orders-tab" class="admin-tab-content">
+                    <h3>Customer Orders</h3>
+                    <table id="admin-orders-list" class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer Name</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payment Modal -->
+        <div id="payment-modal" class="modal hidden">
+            <div class="modal-content payment-form">
+                <span class="close">&times;</span>
+                <div class="logo-container">
+                    <img src="image/logo.png" alt="Sri Vishnu Restaurant Logo" class="logo">
+                </div>
+                <h2>Checkout</h2>
+                
+                <!-- Progress Bar -->
+                <div class="checkout-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="step active" data-step="1">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Details</span>
+                        </div>
+                        <div class="step" data-step="2">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Payment</span>
+                        </div>
+                        <div class="step" data-step="3">
+                            <span class="step-number">3</span>
+                            <span class="step-label">Confirm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="payment-form">
+                    <!-- Step 1: Customer Details -->
+                    <div class="checkout-step active" data-step="1">
+                        <h3>Delivery Information</h3>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" required id="payment-name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" required id="payment-email">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" required id="payment-phone">
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Address</label>
+                            <textarea required id="payment-address" placeholder="Enter your full delivery address"></textarea>
+                        </div>
+                        <div class="step-buttons">
+                            <button type="button" class="secondary-btn" onclick="ui.closePaymentModal()">Cancel</button>
+                            <button type="button" class="primary-btn" onclick="ui.nextStep()">Next: Payment</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Payment Method -->
+                    <div class="checkout-step" data-step="2">
+                        <h3>Select Payment Method</h3>
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select required id="payment-method">
+                                <option value="">Select Payment Method</option>
+                                <option value="card">Credit/Debit Card</option>
+                                <option value="upi">UPI</option>
+                                <option value="upi-qr">UPI QR Code</option>
+                                <option value="wallet">Digital Wallet</option>
+                            </select>
+                        </div>
+
+                        <!-- Card Payment Section -->
+                        <div id="card-section" class="payment-section hidden">
+                            <h4>Card Details</h4>
+                            <div class="card-input">
+                                <input type="text" placeholder="Card Number" id="card-number" maxlength="19">
+                                <input type="text" placeholder="MM/YY" id="card-expiry" maxlength="5">
+                                <input type="text" placeholder="CVV" id="card-cvv" maxlength="4">
+                            </div>
+                        </div>
+
+                        <!-- UPI Payment Section -->
+                        <div id="upi-section" class="payment-section hidden">
+                            <h4>UPI Details</h4>
+                            <input type="text" placeholder="UPI ID (e.g., user@okhdfcbank)" id="upi-id">
+                        </div>
+
+                        <!-- UPI QR Code Section -->
+                        <div id="upi-qr-section" class="payment-section hidden">
+                            <h4>Scan QR Code for Payment</h4>
+                            <div class="qr-code-container">
+                                <div id="qr-code" class="qr-code-display"></div>
+                                <p class="qr-info">Scan this QR code with your UPI app to complete payment</p>
+                                <input type="text" placeholder="Enter UPI Transaction ID" id="upi-txn-id" class="upi-txn-input">
+                                <small>After scanning and paying, enter your transaction ID above</small>
+                            </div>
+                        </div>
+
+                        <!-- Wallet Payment Section -->
+                        <div id="wallet-section" class="payment-section hidden">
+                            <h4>Digital Wallet</h4>
+                            <div class="wallet-options">
+                                <label class="wallet-option">
+                                    <input type="radio" name="wallet" value="google-pay"> Google Pay
+                                </label>
+                                <label class="wallet-option">
+                                    <input type="radio" name="wallet" value="phone-pe"> PhonePe
+                                </label>
+                                <label class="wallet-option">
+                                    <input type="radio" name="wallet" value="paytm"> Paytm
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="step-buttons">
+                            <button type="button" class="secondary-btn" onclick="ui.previousStep()">Back</button>
+                            <button type="button" class="primary-btn" onclick="ui.nextStep()">Next: Review</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Review & Confirm -->
+                    <div class="checkout-step" data-step="3">
+                        <h3>Review Your Order</h3>
+                        <div class="order-review">
+                            <div class="review-section">
+                                <h4>Delivery Details</h4>
+                                <p><strong>Name:</strong> <span id="review-name"></span></p>
+                                <p><strong>Email:</strong> <span id="review-email"></span></p>
+                                <p><strong>Phone:</strong> <span id="review-phone"></span></p>
+                                <p><strong>Address:</strong> <span id="review-address"></span></p>
+                            </div>
+                            <div class="review-section">
+                                <h4>Payment Method</h4>
+                                <p><strong>Method:</strong> <span id="review-method"></span></p>
+                            </div>
+                            <div class="review-section">
+                                <h4>Order Summary</h4>
+                                <p class="order-total">Total Amount: ₹<span id="payment-total">0</span></p>
+                            </div>
+                        </div>
+                        <div class="step-buttons">
+                            <button type="button" class="secondary-btn" onclick="ui.previousStep()">Back</button>
+                            <button type="submit" class="primary-btn">Complete Payment</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
